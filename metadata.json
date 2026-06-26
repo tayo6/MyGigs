@@ -1,0 +1,6 @@
+{
+  "name": "Gig Marketplace",
+  "description": "A high-fidelity micro-job bidding platform featuring real-time feed filtering, interactive tab switching, and detailed bid placing systems.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
