@@ -9,7 +9,7 @@ import {
   Sparkles, RefreshCw, Smartphone, Monitor, Shield, 
   HelpCircle, CreditCard, ChevronRight, Check, X, ArrowRight,
   UserCheck, Bookmark, Trash2, Award, Star, Clock, MessageSquare,
-  Send, MessageCircle, Briefcase, ThumbsUp, Calendar
+  Send, MessageCircle, Briefcase, ThumbsUp, Calendar, User
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { 
@@ -29,7 +29,6 @@ import ServiceCard from "./components/ServiceCard";
 import FilterDrawer from "./components/FilterDrawer";
 import BidModal from "./components/BidModal";
 import PostJobModal from "./components/PostJobModal";
-import PhoneMockupFrame from "./components/PhoneMockupFrame";
 
 const SEED_COMPETITOR_BIDS: Record<string, Bid[]> = {
   "job-food-amala": [
@@ -106,7 +105,7 @@ export default function App() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Mobile Mockup Navigation and Interactive states
-  const [mockupSection, setMockupSection] = useState<"feed" | "messages" | "notifications" | "profile">("feed");
+  const [mockupSection, setMockupSection] = useState<"feed" | "calendar" | "messages" | "notifications" | "profile">("feed");
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
   const [typedMessage, setTypedMessage] = useState("");
 
@@ -779,71 +778,131 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#f3f4f6] text-gray-800 flex flex-col font-sans">
       
-      {/* Top Interactive Admin Bar / Workspace Controls */}
-      <nav className="bg-slate-900 border-b border-slate-800 text-white px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg z-30">
-        <div className="flex items-center gap-3">
-          <div className="p-2 bg-blue-600 rounded-lg shadow-inner">
-            <Award className="w-5 h-5 text-white animate-pulse" />
-          </div>
-          <div>
-            <h1 className="font-extrabold tracking-tight text-base sm:text-lg flex items-center gap-1.5">
-              <span>NairaGig Hub</span>
-              <span className="text-[10px] bg-blue-500/20 text-blue-300 px-2 py-0.5 rounded-full border border-blue-400/20 font-mono">v1.2</span>
-            </h1>
-            <p className="text-slate-400 text-[11px]">Nigerian Mobile Micro-Gig & Bidding Board Simulator</p>
-          </div>
-        </div>
-
-        {/* Mode Selector and Tools */}
-        <div className="flex items-center flex-wrap gap-2.5">
-          {/* Quick Stats */}
-          <div className="hidden md:flex items-center gap-4 bg-slate-800/80 border border-slate-700/50 rounded-xl px-4 py-1 text-xs text-slate-300">
+      {/* Top Professional App Header */}
+      <header className="bg-slate-900 border-b border-slate-800 text-white sticky top-0 z-30 shadow-md">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+          {/* App Branding */}
+          <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => setMockupSection("feed")}>
             <div>
-              <span className="text-[10px] text-slate-500 block uppercase font-bold">Jobs Feed</span>
-              <span className="font-bold text-white">{jobs.length} active</span>
-            </div>
-            <div className="border-l border-slate-700/50 pl-4">
-              <span className="text-[10px] text-slate-500 block uppercase font-bold">My Bids</span>
-              <span className="font-bold text-blue-400">{totalAppliedCount} submitted</span>
+              <h1 className="font-extrabold tracking-tight text-base sm:text-lg flex items-center gap-1.5">
+                <span>MyGig</span>
+                <span className="text-[9px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-400/20 font-bold uppercase tracking-wider">Live</span>
+              </h1>
+              <p className="text-slate-400 text-[10px] hidden sm:block">Nigerian Micro-Gigs & Verified Services Board</p>
             </div>
           </div>
 
-          {/* View Toggler */}
-          <div className="bg-slate-800 rounded-xl p-1 flex border border-slate-700">
+          {/* Desktop & Tablet Navigation Tabs */}
+          <nav className="hidden md:flex items-center gap-1 bg-slate-800/60 p-1 rounded-xl border border-slate-700/50">
             <button
-              onClick={() => setViewMode("mobile")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                viewMode === "mobile" 
-                  ? "bg-blue-600 text-white shadow" 
-                  : "text-slate-300 hover:bg-slate-700"
+              onClick={() => setMockupSection("feed")}
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all ${
+                mockupSection === "feed" 
+                  ? "bg-blue-600 text-white shadow-md" 
+                  : "text-slate-300 hover:bg-slate-700 hover:text-white"
               }`}
             >
-              <Smartphone className="w-3.5 h-3.5" />
-              <span>Mobile Mockup</span>
+              <Briefcase className="w-3.5 h-3.5" />
+              <span>Feed</span>
             </button>
+
             <button
-              onClick={() => setViewMode("desktop")}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                viewMode === "desktop" 
-                  ? "bg-blue-600 text-white shadow" 
-                  : "text-slate-300 hover:bg-slate-700"
+              onClick={() => setMockupSection("calendar")}
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all relative ${
+                mockupSection === "calendar" 
+                  ? "bg-blue-600 text-white shadow-md" 
+                  : "text-slate-300 hover:bg-slate-700 hover:text-white"
               }`}
             >
-              <Monitor className="w-3.5 h-3.5" />
-              <span>Widescreen Web</span>
+              <Calendar className="w-3.5 h-3.5" />
+              <span>Calendar</span>
+              {pendingBookingsCount > 0 && (
+                <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center border border-slate-900 animate-pulse">
+                  {pendingBookingsCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              onClick={() => setMockupSection("messages")}
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all relative ${
+                mockupSection === "messages" 
+                  ? "bg-blue-600 text-white shadow-md" 
+                  : "text-slate-300 hover:bg-slate-700 hover:text-white"
+              }`}
+            >
+              <MessageSquare className="w-3.5 h-3.5" />
+              <span>Messages</span>
+              {unreadDMsCount > 0 && (
+                <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-blue-500 text-white text-[9px] font-black flex items-center justify-center border border-slate-900 animate-pulse">
+                  {unreadDMsCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              onClick={() => setMockupSection("notifications")}
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all relative ${
+                mockupSection === "notifications" 
+                  ? "bg-blue-600 text-white shadow-md" 
+                  : "text-slate-300 hover:bg-slate-700 hover:text-white"
+              }`}
+            >
+              <Bell className="w-3.5 h-3.5" />
+              <span>Notifications</span>
+              {unreadNotificationsCount > 0 && (
+                <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-amber-500 text-white text-[9px] font-black flex items-center justify-center border border-slate-900 animate-pulse">
+                  {unreadNotificationsCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              onClick={() => setMockupSection("profile")}
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all ${
+                mockupSection === "profile" 
+                  ? "bg-blue-600 text-white shadow-md" 
+                  : "text-slate-300 hover:bg-slate-700 hover:text-white"
+              }`}
+            >
+              <User className="w-3.5 h-3.5" />
+              <span>Profile</span>
+            </button>
+          </nav>
+
+          {/* Right actions: Wallet & Post Gig Button */}
+          <div className="flex items-center gap-2.5">
+            <div 
+              onClick={() => setMockupSection("profile")}
+              className="bg-slate-800 hover:bg-slate-700/80 border border-slate-700 px-3 py-1.5 rounded-xl flex items-center gap-1.5 cursor-pointer select-none transition-all"
+            >
+              <CreditCard className="w-3.5 h-3.5 text-blue-400" />
+              <span className="text-[10px] text-slate-400 uppercase font-black hidden sm:inline">Balance:</span>
+              <span className="text-xs font-black text-emerald-400">₦{userBalance.toLocaleString()}</span>
+            </div>
+
+            <button
+              onClick={() => setIsPostOpen(true)}
+              className="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-700/10 active:scale-[0.98] flex items-center gap-1"
+            >
+              <PlusCircle className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Post Gig</span>
+            </button>
+
+            {/* Mini Profile Avatar */}
+            <button
+              onClick={() => setMockupSection("profile")}
+              className={`w-8 h-8 rounded-full flex items-center justify-center transition-all border-2 overflow-hidden ${
+                mockupSection === "profile" 
+                  ? "border-blue-500 ring-2 ring-blue-500/30" 
+                  : "border-slate-700 hover:border-slate-500"
+              }`}
+            >
+              <span className="text-[10px] font-black text-slate-300">TA</span>
             </button>
           </div>
-
-          {/* Post Gig button */}
-          <button
-            onClick={() => setIsPostOpen(true)}
-            className="flex items-center gap-1 bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shadow-md shadow-emerald-700/10 active:scale-[0.98]"
-          >
-            <PlusCircle className="w-3.5 h-3.5" />
-            <span>Post Gig</span>
-          </button>
         </div>
-      </nav>
+      </header>
 
       {/* Floating Success Toasts */}
       <AnimatePresence>
@@ -861,20 +920,12 @@ export default function App() {
       </AnimatePresence>
 
       {/* Main Core Layout Stage */}
-      <main className="flex-1 p-4 md:p-8 flex items-center justify-center max-w-7xl mx-auto w-full">
-        {viewMode === "mobile" ? (
-          /* ========================================================= */
-          /* MOBILE EMULATOR LAYOUT (Exactly mirrors the screenshot)  */
-          /* ========================================================= */
-          <div className="w-full py-2">
-            <PhoneMockupFrame 
-              activeSection={mockupSection}
-              onSectionChange={setMockupSection}
-              unreadMessagesCount={unreadDMsCount}
-              unreadNotificationsCount={unreadNotificationsCount}
-              pendingBookingsCount={pendingBookingsCount}
-            >
-              {mockupSection === "feed" && (
+      <main className="flex-1 p-0 md:p-8 flex items-center justify-center max-w-7xl mx-auto w-full">
+        
+        {/* MOBILE VIEW (Only visible on screens < md) */}
+        <div className="w-full md:hidden flex flex-col min-h-screen pb-16 bg-slate-50">
+          <div className="flex-1 overflow-y-auto flex flex-col relative bg-white">
+            {mockupSection === "feed" && (
                 <>
                   {/* Header inside phone mockup */}
                   <Header 
@@ -1330,7 +1381,7 @@ export default function App() {
                   <h3 className="font-extrabold text-xs tracking-tight">
                     {activeChatId 
                       ? conversations.find(c => c.id === activeChatId)?.name 
-                      : "NairaGig Messages"
+                      : "MyGig Messages"
                     }
                   </h3>
                 </div>
@@ -1807,13 +1858,83 @@ export default function App() {
             </div>
           )}
 
-            </PhoneMockupFrame>
           </div>
-        ) : (
-          /* ========================================================= */
-          /* RESPONSIVE DESKTOP WIDESCREEN WEB BOARD INTERFACE          */
-          /* ========================================================= */
-          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-start animate-in fade-in duration-300">
+          
+          {/* Mobile Sticky Bottom Navigation Footer */}
+          <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-150 py-2 px-6 flex justify-between items-center text-gray-600 select-none z-30 shadow-[0_-5px_15px_rgba(0,0,0,0.05)]">
+            <button
+              onClick={() => setMockupSection("feed")}
+              className={`p-1.5 rounded-xl flex flex-col items-center gap-0.5 transition-all active:scale-90 ${
+                mockupSection === "feed" ? "text-blue-600 font-bold" : "text-gray-500 hover:text-blue-600"
+              }`}
+            >
+              <Briefcase className="w-5 h-5" />
+              <span className="text-[9px] font-bold">Feed</span>
+            </button>
+
+            <button
+              onClick={() => setMockupSection("notifications")}
+              className={`relative p-1.5 rounded-xl flex flex-col items-center gap-0.5 transition-all active:scale-90 ${
+                mockupSection === "notifications" ? "text-blue-600 font-bold" : "text-gray-500 hover:text-blue-600"
+              }`}
+            >
+              <Bell className="w-5 h-5" />
+              <span className="text-[9px] font-bold">Activity</span>
+              {unreadNotificationsCount > 0 && (
+                <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-amber-500 text-white text-[8px] font-bold flex items-center justify-center border-2 border-white animate-pulse">
+                  {unreadNotificationsCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              onClick={() => setMockupSection("calendar")}
+              className={`relative p-1.5 rounded-xl flex flex-col items-center gap-0.5 transition-all active:scale-90 ${
+                mockupSection === "calendar" ? "text-blue-600 font-bold" : "text-gray-500 hover:text-blue-600"
+              }`}
+            >
+              <Calendar className="w-5 h-5" />
+              <span className="text-[9px] font-bold">Calendar</span>
+              {pendingBookingsCount > 0 && (
+                <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-red-500 text-white text-[8px] font-bold flex items-center justify-center border-2 border-white animate-pulse">
+                  {pendingBookingsCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              onClick={() => setMockupSection("messages")}
+              className={`relative p-1.5 rounded-xl flex flex-col items-center gap-0.5 transition-all active:scale-90 ${
+                mockupSection === "messages" ? "text-blue-600 font-bold" : "text-gray-500 hover:text-blue-600"
+              }`}
+            >
+              <MessageSquare className="w-5 h-5" />
+              <span className="text-[9px] font-bold">Chat</span>
+              {unreadDMsCount > 0 && (
+                <span className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-blue-600 text-white text-[8px] font-bold flex items-center justify-center border-2 border-white animate-pulse">
+                  {unreadDMsCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              onClick={() => setMockupSection("profile")}
+              className={`p-1.5 rounded-xl flex flex-col items-center gap-0.5 transition-all active:scale-90 ${
+                mockupSection === "profile" ? "text-blue-600 font-bold" : "text-gray-500 hover:text-blue-600"
+              }`}
+            >
+              <div className={`w-5 h-5 rounded-full flex items-center justify-center text-white text-[8px] font-black ${
+                mockupSection === "profile" ? "bg-blue-600" : "bg-red-500"
+              }`}>
+                TA
+              </div>
+              <span className="text-[9px] font-bold">Profile</span>
+            </button>
+          </div>
+        </div>
+
+        {/* WIDESCREEN DESKTOP VIEW (Only visible on screens >= md) */}
+        <div className="w-full hidden md:grid grid-cols-1 lg:grid-cols-12 gap-6 items-start animate-in fade-in duration-300">
             
             {/* Left/Middle Column: Job Feed List (Takes 7 spans) */}
             <div className="lg:col-span-7 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden flex flex-col h-[760px]">
@@ -2395,7 +2516,6 @@ export default function App() {
             </div>
 
           </div>
-        )}
       </main>
 
       {/* ========================================================= */}
@@ -2583,8 +2703,8 @@ export default function App() {
       )}
 
       {/* Footer copyright */}
-      <footer className="bg-slate-900 border-t border-slate-800 py-6 text-center text-slate-500 text-xs">
-        <p>© 2026 NairaGig Hub. Crafted with supreme care as a fully responsive Web & Mobile microtask simulator.</p>
+      <footer className="bg-slate-900 border-t border-slate-800 py-6 text-center text-slate-500 text-xs shrink-0">
+        <p>© 2026 MyGig. Real-time microtask platform for quick service gigs and scheduled services.</p>
       </footer>
 
     </div>
