@@ -523,23 +523,44 @@ export function loadJobs(): Job[] {
       if (hasOldFormat) {
         localStorage.removeItem(LOCAL_STORAGE_KEY_JOBS);
       } else {
-        return parsed.map((job: any) => {
+        let updated = false;
+        const renewed = parsed.map((job: any) => {
+          let updatedJob = { ...job };
           if (job.id === "job-food-amala") {
-            return { ...job, clientName: "Tayo Adeniyi" };
+            updatedJob.clientName = "Tayo Adeniyi";
           }
-          return job;
+          if (updatedJob.expiresAt && updatedJob.expiresAt <= Date.now()) {
+            while (updatedJob.expiresAt <= Date.now()) {
+              updatedJob.expiresAt += 24 * 3600 * 1000;
+            }
+            updated = true;
+          }
+          return updatedJob;
         });
+        if (updated) {
+          saveJobs(renewed);
+        }
+        return renewed;
       }
     }
   } catch (e) {
     console.error("Error loading jobs from localStorage", e);
   }
-  return INITIAL_JOBS.map(job => {
+  
+  const renewedInitial = INITIAL_JOBS.map(job => {
+    let updatedJob = { ...job };
     if (job.id === "job-food-amala") {
-      return { ...job, clientName: "Tayo Adeniyi" };
+      updatedJob.clientName = "Tayo Adeniyi";
     }
-    return job;
+    if (updatedJob.expiresAt && updatedJob.expiresAt <= Date.now()) {
+      while (updatedJob.expiresAt <= Date.now()) {
+        updatedJob.expiresAt += 24 * 3600 * 1000;
+      }
+    }
+    return updatedJob;
   });
+  saveJobs(renewedInitial);
+  return renewedInitial;
 }
 
 export function saveJobs(jobs: Job[]) {

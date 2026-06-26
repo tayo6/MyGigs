@@ -212,6 +212,30 @@ export default function App() {
     saveJobs(jobs);
   }, [jobs]);
 
+  // Periodically check and auto-renew expired jobs in the background every 10 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const now = Date.now();
+      setJobs(prevJobs => {
+        let updated = false;
+        const renewed = prevJobs.map(job => {
+          if (job.expiresAt && job.expiresAt <= now) {
+            let newExpiresAt = job.expiresAt;
+            while (newExpiresAt <= now) {
+              newExpiresAt += 24 * 3600 * 1000;
+            }
+            updated = true;
+            return { ...job, expiresAt: newExpiresAt };
+          }
+          return job;
+        });
+        return updated ? renewed : prevJobs;
+      });
+    }, 10000);
+
+    return () => clearInterval(interval);
+  }, []);
+
   useEffect(() => {
     saveServices(services);
   }, [services]);
@@ -259,7 +283,7 @@ export default function App() {
     const newBid: Bid = {
       id: `bid-${Date.now()}`,
       jobId,
-      bidderName: "Chinedu Okafor",
+      bidderName: "Tayo Adeniyi",
       amount,
       proposal: proposalText,
       timestamp: "Just now"
@@ -854,12 +878,32 @@ export default function App() {
                 <>
                   {/* Header inside phone mockup */}
                   <Header 
-                activeTab={activeTab}
-                onTabChange={setActiveTab}
-                searchQuery={searchQuery}
-                onSearchChange={handleSearchChange}
-                userBalance={userBalance}
-              />
+                    activeTab={activeTab}
+                    onTabChange={setActiveTab}
+                    searchQuery={searchQuery}
+                    onSearchChange={handleSearchChange}
+                    userBalance={userBalance}
+                  />
+
+                  {/* Informative distinction bar */}
+                  <div className="bg-slate-900 px-3.5 py-1.5 flex items-center justify-between gap-2 border-b border-slate-800 shrink-0 select-none">
+                    <span className="text-[9px] font-extrabold text-slate-300 uppercase tracking-wider flex items-center gap-1">
+                      {activeTab === "jobs" ? (
+                        <>
+                          <span className="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                          <span>Quick Gigs (Expires &lt; 24h)</span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="inline-block w-1.5 h-1.5 rounded-full bg-blue-400" />
+                          <span>Scheduled Services Hub</span>
+                        </>
+                      )}
+                    </span>
+                    <span className="text-[8px] text-slate-400 font-semibold italic">
+                      {activeTab === "jobs" ? "Submit quick bids" : "Synced with Calendar"}
+                    </span>
+                  </div>
 
               {/* Mobile Quick Price-Range / Services Filter Strip */}
               {activeTab === "services" ? (
@@ -1779,12 +1823,12 @@ export default function App() {
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <h2 className="text-lg font-black text-gray-800">
-                      {activeTab === "jobs" ? "Discover Job Gigs" : "Verified Services Hub"}
+                      {activeTab === "jobs" ? "⚡ Quick Job Gigs (Expires < 24h)" : "📅 Scheduled Services Hub"}
                     </h2>
                     <p className="text-xs text-gray-400">
                       {activeTab === "jobs" 
-                        ? "Explore and apply to active, verified microtasks in Nigeria." 
-                        : "Hire talented service providers and local gig workers from different parts of the country."}
+                        ? "Explore urgent microtasks that automatically expire in less than 24 hours. Submit quick bids for fast payouts!" 
+                        : "Hire professional service providers directly. Bookings are automatically synced and scheduled in your service calendar."}
                     </p>
                   </div>
 
